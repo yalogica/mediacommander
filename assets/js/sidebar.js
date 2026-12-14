@@ -51,11 +51,24 @@
       folder: {
         active: null,
         prev: null,
-        copy: null
+        copy: null,
+        request: null,
+        revision: 0
       },
       tree: null,
       filter: {
         timerId: null
+      },
+      metaSync: {
+        timerId: null,
+        tail: null,
+        delay: 400
+      },
+      moveSync: {
+        tail: null,
+        generation: 0,
+        syncing: false,
+        needsReload: false
       },
       click: {
         folder: null,
@@ -158,9 +171,9 @@
           },
           data: "GET" === method ? $.param(data) : JSON.stringify(data)
         }).done(response => {
-          response && response.success ? def.resolve(response.data) : def.reject();
-        }).fail(() => {
-          def.reject();
+          response && response.success ? def.resolve(response.data) : def.reject(null, "application", response);
+        }).fail((xhr, status, error) => {
+          def.reject(xhr, status, error);
         }).always(() => {
           !noLoading && App.fn.loading(false);
         });
@@ -173,6 +186,21 @@
       createData: (endpoint, data = {}, noLoading, noLock) => App.fn.processData(endpoint, "POST", data, noLoading, noLock),
       updateData: (endpoint, data = {}, noLoading, noLock) => App.fn.processData(endpoint, "PUT", data, noLoading, noLock),
       deleteData: (endpoint, data = {}, noLoading, noLock) => App.fn.processData(endpoint, "DELETE", data, noLoading, noLock),
+      retryRequest: (factory, retries = 2, delay = 500) => {
+        const def = $.Deferred();
+        let attempt = 0;
+        const run = () => {
+          factory().done(data => {
+            def.resolve(data);
+          }).fail((xhr, status, error) => {
+            const httpStatus = xhr ? Number(xhr.status) : null;
+            if (!!xhr && (0 === httpStatus || 408 === httpStatus || 429 === httpStatus || httpStatus >= 500) && attempt < retries) return attempt++, 
+            void setTimeout(run, delay * attempt);
+            def.reject(xhr, status, error);
+          });
+        };
+        return run(), def.promise();
+      },
       loadProposal: () => {
         App.data.hidden = "true" === Cookies.get("mcmd-sidebar-hidden"), App.fn.prebuild(), 
         App.fn.updateWidth(), App.fn.getData("template", {
@@ -187,6 +215,7 @@
         App.data.hidden = "true" === Cookies.get("mcmd-sidebar-hidden"), App.fn.prebuild(), 
         App.fn.updateWidth(), App.data.contextmenu.list = App.globals.contextmenu, App.fn.build(App.globals.template), 
         $.when(App.fn.updateWidth(), App.fn.updateFoldersData()).done(() => {
+          App.data.moveSync.needsReload && !App.data.moveSync.tail && (App.data.moveSync.needsReload = false), 
           App.fn.updateNoticeAndSearch(), App.fn.activateFolder(App.data.meta.folder, true, true), 
           App.fn.collapseFolders(App.data.meta.collapsed), App.fn.initAttachments(), App.fn.bind(), 
           App.fn.ready();
@@ -254,7 +283,8 @@
         App.data.ui.$sidebar.find("#mcmd-search-clear").on("click", App.fn.onSearchClear), 
         App.data.ui.$sidebar.on("click", ".mcmd-tree-item", App.fn.onFolderClick), App.data.ui.$sidebar.on("dblclick", ".mcmd-tree-item", App.fn.onFolderDblClick), 
         App.data.ui.$sidebar.on("contextmenu", ".mcmd-tree-item", App.fn.onContextMenu), 
-        $(document).ajaxComplete(App.fn.onAjaxComplete), "attachment" == App.globals.data.type && App.globals.data.media_hover_details && $(document).on("mouseover", ".attachment", App.fn.onShowMediaDetails));
+        $(document).off(".mcmdSidebar").on("ajaxComplete.mcmdSidebar", App.fn.onAjaxComplete), 
+        "attachment" == App.globals.data.type && App.globals.data.media_hover_details && $(document).on("mouseover.mcmdSidebar", ".attachment", App.fn.onShowMediaDetails));
       },
       ready: () => {
         App.data.ui.$sidebar.addClass("mcmd-active"), App.data.ui.$splitter.addClass("mcmd-active"), 
@@ -273,17 +303,43 @@
           });
         }
       },
-      updateMeta: noLoading => {
-        const folders = App.data.tree.getFlatData(), collapsed = folders ? folders.filter(item => item.collapsed).map(item => item.id) : null, meta = {
-          folder: App.data.folder.active,
-          collapsed: collapsed,
-          sort: App.data.meta.sort
-        };
-        return App.data.meta.folder = meta.folder, App.data.meta.collapsed = meta.collapsed, 
-        App.fn.updateData("meta", {
+      getCollapsedFolders: () => {
+        const folders = App.data.tree ? App.data.tree.getFlatData() : null;
+        return folders ? folders.filter(item => item.collapsed).map(item => item.id) : null;
+      },
+      updateMeta: (options = {}) => {
+        const sync = App.data.metaSync, noLoading = !!options.noLoading, cancelScheduled = false !== options.cancelScheduled, fields = new Set(Array.isArray(options.fields) ? options.fields : [ "folder", "collapsed", "sort" ]);
+        cancelScheduled && null !== sync.timerId && (clearTimeout(sync.timerId), sync.timerId = null, 
+        fields.add("collapsed"));
+        const meta = {};
+        fields.has("folder") && (meta.folder = App.data.folder.active), fields.has("collapsed") && (meta.collapsed = App.fn.getCollapsedFolders()), 
+        fields.has("sort") && (meta.sort = $.extend(true, {}, App.data.meta.sort)), Object.prototype.hasOwnProperty.call(meta, "folder") && (App.data.meta.folder = meta.folder), 
+        Object.prototype.hasOwnProperty.call(meta, "collapsed") && (App.data.meta.collapsed = meta.collapsed);
+        const send = () => App.fn.retryRequest(() => App.fn.updateData("meta", {
           type: App.globals.data.type,
           meta: meta
-        }, noLoading, true);
+        }, noLoading, true), 2, 500), request = sync.tail ? sync.tail.then(send, send) : send();
+        return sync.tail = request, request.always(() => {
+          sync.tail === request && (sync.tail = null);
+        }), request;
+      },
+      scheduleMetaUpdate: () => {
+        const sync = App.data.metaSync;
+        App.data.meta.collapsed = App.fn.getCollapsedFolders(), clearTimeout(sync.timerId), 
+        sync.timerId = setTimeout(App.fn.flushMetaUpdate, sync.delay);
+      },
+      flushMetaUpdate: () => {
+        const sync = App.data.metaSync;
+        if (null === sync.timerId) return null;
+        clearTimeout(sync.timerId), sync.timerId = null;
+        const request = App.fn.updateMeta({
+          fields: [ "collapsed" ],
+          noLoading: true,
+          cancelScheduled: false
+        });
+        return request.fail(() => {
+          App.notify.show(App.globals.msg.failed, "mcmd-failed");
+        }), request;
       },
       updateWidth: width => {
         width = (width = width || Cookies.get("mcmd-sidebar-width")) || 0, width = Math.min(Math.max(width, App.data.width.min), App.data.width.max), 
@@ -412,34 +468,39 @@
         });
       },
       activateFolder: (folder, noAction, force) => {
-        (App.data.folder.active != folder || force) && (App.data.folder.prev = App.data.folder.active, 
+        if ((App.data.folder.active != folder || force) && (App.data.folder.prev = App.data.folder.active, 
         App.data.folder.active = folder, App.data.meta.folder = folder, App.data.ui.$sidebar.find(".mcmd-tree-item.mcmd-active").removeClass("mcmd-active"), 
         App.data.ui.$sidebar.find(`.mcmd-tree-item[data-id='${folder}']`).addClass("mcmd-active"), 
-        noAction || (App.data.loader.request && App.data.loader.request.abort(), App.data.loader.request = App.fn.updateMeta(), 
-        App.data.loader.request.done(() => {
-          if (App.data.media) App.fn.updateMediaGridData(); else {
+        !noAction)) {
+          const revision = ++App.data.folder.revision;
+          App.data.folder.request && App.data.folder.request.abort && App.data.folder.request.abort(), 
+          App.data.folder.request = null, App.fn.updateMeta({
+            fields: [ "folder" ]
+          }).done(() => {
+            if (revision !== App.data.folder.revision) return;
+            if (App.data.media) return void App.fn.updateMediaGridData();
             const paged = Url.queryString("paged");
-            ("string" == typeof paged || paged instanceof String) && Url.updateSearchParam("paged", "1", false), 
-            App.globals.data.disable_ajax ? window.location.reload() : (App.data.loader.request = App.fn.updateListData(location.href), 
-            App.data.loader.request.done(html => {
+            if (("string" == typeof paged || paged instanceof String) && Url.updateSearchParam("paged", "1", false), 
+            App.globals.data.disable_ajax) return void window.location.reload();
+            const request = App.fn.updateListData(location.href);
+            App.data.folder.request = request, request.done(html => {
+              if (revision !== App.data.folder.revision) return;
               const $wrap = (() => {
                 for (const wrap of $(html).find("#wpbody .wrap")) if (!$(wrap).is(":empty")) return $(wrap);
                 return null;
               })();
               $wrap && (App.data.ui.$list.find(".wrap")[0].innerHTML = $wrap[0].innerHTML, App.fn.initAttachments(), 
               App.fn.reinitWordPressStuff());
-            }).fail(() => {
-              App.data.loader.request = null;
             }).always(() => {
-              App.data.loader.request = null;
-            }));
-          }
-        }).fail(() => {
-          App.data.loader.request = null;
-        }).always(() => {})));
+              App.data.folder.request === request && (App.data.folder.request = null);
+            });
+          }).fail(() => {
+            revision === App.data.folder.revision && App.notify.show(App.globals.msg.failed, "mcmd-failed");
+          });
+        }
       },
       collapseFolders: folders => {
-        if (folders && folders.length) for (const folder of folders) App.data.tree.collapseItem(folder, true);
+        if (folders && folders.length) for (const folder of folders) App.data.tree.collapseItem(folder, true, true);
       },
       createFolders: (names, color, parent) => {
         names && names.length && App.fn.createData("folders", {
@@ -482,40 +543,64 @@
           App.notify.show(App.globals.msg.failed, "mcmd-failed");
         });
       },
+      restoreTreeState: (folders, selected = [], counters = null) => {
+        if (App.data.tree) {
+          App.data.tree.replaceItems(folders || []), App.fn.collapseFolders(App.data.meta.collapsed);
+          for (const id of selected) App.data.tree.selectItem(id, true);
+          App.fn.activateFolder(App.data.folder.active, true, true), App.fn.applyCounters(counters), 
+          App.fn.updateNoticeAndSearch();
+        }
+      },
+      reloadTreeData: (selected = []) => App.fn.getData("folders", {
+        type: App.globals.data.type
+      }, true, true).done(data => {
+        const folders = data && void 0 !== data.folders ? data.folders : data, counters = data && void 0 !== data.counters ? data.counters : null;
+        App.fn.restoreTreeState(folders, selected, counters);
+      }),
       moveFolders: function(folders, parent, target, targetItems, type, callback) {
-        const self = this;
+        const self = this, tree = App.data.tree, sync = App.data.moveSync;
+        if (!tree || sync.syncing) return;
         let sorting = [];
         switch (type) {
          case "before":
-          sorting = JSON.parse(JSON.stringify(targetItems)), sorting = sorting.filter(item => !folders.includes(item)), 
-          sorting.splice(sorting.indexOf(target), 0, ...folders);
+          sorting = targetItems.filter(item => !folders.includes(item)), sorting.splice(sorting.indexOf(target), 0, ...folders);
           break;
 
          case "after":
-          sorting = JSON.parse(JSON.stringify(targetItems)), sorting = sorting.filter(item => !folders.includes(item)), 
-          sorting.splice(sorting.indexOf(target) + 1, 0, ...folders);
+          sorting = targetItems.filter(item => !folders.includes(item)), sorting.splice(sorting.indexOf(target) + 1, 0, ...folders);
           break;
 
          case "inside":
-          sorting = targetItems.concat(folders);
+          sorting = targetItems.filter(item => !folders.includes(item)).concat(folders);
         }
-        App.fn.updateData("folders", {
+        const generation = sync.generation, payload = {
           type: App.globals.data.type,
           action: "move",
-          folders: folders,
+          folders: folders.slice(),
           parent: parent,
-          sorting: sorting
-        }).done(folders => {
-          callback && "function" == typeof callback && callback.call(self, folders, target, type);
+          sorting: sorting.slice()
+        };
+        callback && "function" == typeof callback && callback.call(self, folders, target, type);
+        const send = () => generation !== sync.generation ? $.Deferred().resolve().promise() : App.fn.updateData("folders", payload, true, true), request = sync.tail ? sync.tail.then(send, send) : send();
+        sync.tail = request, request.done(() => {
+          sync.tail === request && (sync.tail = null, sync.needsReload && App.data.tree && App.data.tree !== tree && (sync.needsReload = false, 
+          App.fn.reloadTreeData().fail(() => {
+            App.notify.show(App.globals.msg.failed, "mcmd-failed");
+          })));
         }).fail(() => {
-          App.notify.show(App.globals.msg.failed, "mcmd-failed");
+          if (generation !== sync.generation) return;
+          sync.generation++, sync.tail = null, sync.syncing = true;
+          const currentTree = App.data.tree, selected = currentTree ? currentTree.getSelectedItems().map(item => item.id) : [];
+          currentTree && currentTree.toggleDragDrop(false), App.notify.show(App.globals.msg.failed, "mcmd-failed"), 
+          App.fn.reloadTreeData(selected).fail(() => {
+            App.notify.show(App.globals.msg.failed, "mcmd-failed");
+          }).always(() => {
+            sync.syncing = false, sync.needsReload = false, App.data.tree && App.data.tree.toggleDragDrop(true);
+          });
         });
       },
       collapseFolder: function() {
-        App.data.loader.request && App.data.loader.request.abort(), App.data.loader.request = App.fn.updateMeta(true), 
-        App.data.loader.request.always(() => {
-          App.data.loader.request = null;
-        });
+        App.fn.scheduleMetaUpdate();
       },
       copyFolders: (src, dst) => {
         App.fn.createData("copyfolder", {
@@ -878,8 +963,15 @@
         App.data.modal || (App.data.modal = true, wp && wp.blocks ? App.fn.loadSidebar() : App.fn.loadProposal());
       },
       onMediaModalClose: () => {
-        App.data.modal = false, App.data.ui.$container && App.data.ui.$container.remove(), 
-        App.data.ui.$minitools && App.data.ui.$minitools.remove(), App.data.ui.$mediaframe && App.data.ui.$mediaframe.removeClass("mcmd-active");
+        App.data.modal = false, App.fn.flushMetaUpdate(), $(document).off(".mcmdSidebar"), 
+        App.data.folder.request && App.data.folder.request.abort && App.data.folder.request.abort(), 
+        App.data.folder.request = null, App.data.folder.revision++, App.data.moveSync.tail && (App.data.moveSync.needsReload = true), 
+        App.data.tree && App.data.tree.destroy && (App.data.tree.destroy(), App.data.tree = null), 
+        clearTimeout(App.data.filter.timerId), App.data.filter.timerId = null, clearTimeout(App.data.click.timerId), 
+        App.data.click.timerId = null, App.data.click.folder = null, App.data.ui.$container && App.data.ui.$container.remove(), 
+        App.data.ui.$minitools && App.data.ui.$minitools.remove(), App.data.ui.$mediaframe && App.data.ui.$mediaframe.removeClass("mcmd-active"), 
+        App.data.ui.$container = null, App.data.ui.$sidebar = null, App.data.ui.$sidebarInner = null, 
+        App.data.ui.$splitter = null, App.data.ui.$toggle = null, App.data.ui.$tree = null;
       },
       onAjaxComplete: (e, request, options) => {
         if (null != options.data && "string" == typeof options.data && options.data.indexOf("action=delete-post") > -1) {

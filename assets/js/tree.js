@@ -32,14 +32,17 @@
     },
     extendTreeItemCfg: function(options) {
       const cfg = UTILS.extend({}, DEFAULT_TREE_ITEM_CONFIG, options);
-      return null == cfg.id && (cfg.id = UTILS.uuid()), cfg.state.selected = false, cfg.items = [], 
-      cfg;
+      return null == cfg.id ? cfg.id = UTILS.uuid() : cfg.id = UTILS.normalizeId(cfg.id), 
+      cfg.state.selected = false, cfg.items = [], cfg;
     },
     isArray: function(value) {
       return Array.isArray(value);
     },
     isString: function(value) {
       return "string" == typeof value;
+    },
+    normalizeId: function(value) {
+      return null == value ? null : String(value);
     },
     uuid: function() {
       return ([ 1e7 ] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
@@ -241,9 +244,10 @@
         return scope.$container.addClass("mcmd-tree-has-children"), $(scope.$container.find(".mcmd-tree-nodes").get(0));
       },
       _registerItem: function(item, parentItemId) {
-        const scope = _private.get(this), self = this;
-        if (item && item.id && self._getItem(item.id)) return null;
-        const newItem = UTILS.extendTreeItemCfg(item), parentItem = self._getItem(parentItemId);
+        const scope = _private.get(this), self = this, newItem = UTILS.extendTreeItemCfg(item);
+        if (self._getItem(newItem.id)) return null;
+        parentItemId = UTILS.normalizeId(parentItemId);
+        const parentItem = self._getItem(parentItemId);
         if (parentItem ? parentItem.items.push(newItem) : scope.data.push(newItem), item && item.items) for (const i in item.items) self._registerItem(item.items[i], newItem.id);
         return newItem;
       },
@@ -259,15 +263,17 @@
         return newItem;
       },
       _getItem: function(itemId) {
-        return function find(items, itemId) {
+        const scope = _private.get(this);
+        return itemId = UTILS.normalizeId(itemId), function find(items, itemId) {
           let item = null;
           if (items) for (let i = 0; i < items.length && (item = items[i], item.id !== itemId) && (item = find(item.items, itemId), 
           !item); i++) ;
           return item;
-        }(_private.get(this).data, itemId);
+        }(scope.data, itemId);
       },
       _getParentItem: function(itemId) {
-        return function find(items, itemId, parent) {
+        const scope = _private.get(this);
+        return itemId = UTILS.normalizeId(itemId), function find(items, itemId, parent) {
           let item = null;
           if (items) for (let i = 0; i < items.length; i++) {
             if (item = items[i], item.id === itemId) {
@@ -277,10 +283,12 @@
             if (item = find(item.items, itemId, item), item) break;
           }
           return item;
-        }(_private.get(this).data, itemId, null);
+        }(scope.data, itemId, null);
       },
       _getPrevItem: function(itemId, collapsed) {
-        const scope = _private.get(this), parents = [];
+        const scope = _private.get(this);
+        itemId = UTILS.normalizeId(itemId);
+        const parents = [];
         return function find(items, itemId) {
           let item = null;
           if (items) for (let i = 0; i < items.length; i++) {
@@ -301,7 +309,9 @@
         }(scope.data, itemId);
       },
       _getNextItem: function(itemId, collapsed) {
-        const scope = _private.get(this), parents = [];
+        const scope = _private.get(this);
+        itemId = UTILS.normalizeId(itemId);
+        const parents = [];
         return function find(items, itemId) {
           let item = null;
           if (items) for (let i = 0; i < items.length; i++) {
@@ -328,7 +338,9 @@
         return _private.get(this).select.list;
       },
       _moveItem: function(itemId, targetId, type) {
-        const scope = _private.get(this), item = this._getItem(itemId), target = this._getItem(targetId);
+        const scope = _private.get(this);
+        itemId = UTILS.normalizeId(itemId), targetId = UTILS.normalizeId(targetId);
+        const item = this._getItem(itemId), target = this._getItem(targetId);
         if (null == item || null == target) return;
         this._loading(true);
         const $itemNode = scope.$container.find(`[data-id='${item.id}']`).parent(), $target = scope.$container.find(`[data-id='${target.id}']`), $targetNode = $target.parent(), parentItem = item ? this._getParentItem(item.id) : null, parentTarget = target ? this._getParentItem(target.id) : null, items = parentItem ? parentItem.items : scope.data, targetItems = parentTarget ? parentTarget.items : scope.data;
@@ -369,7 +381,9 @@
         this._loading(false);
       },
       _removeItem: function(itemId) {
-        const scope = _private.get(this), self = this;
+        const scope = _private.get(this);
+        itemId = UTILS.normalizeId(itemId);
+        const self = this;
         return function removeItem(itemId, items) {
           let item = null;
           if (items) for (let i = 0; i < items.length; i++) {
@@ -385,17 +399,21 @@
           return item;
         }(itemId, scope.data);
       },
-      _collapseItem: function(itemId, state) {
-        const scope = _private.get(this), item = this._getItem(itemId);
+      _collapseItem: function(itemId, state, silent = false) {
+        const scope = _private.get(this);
+        itemId = UTILS.normalizeId(itemId);
+        const item = this._getItem(itemId);
         if (item) {
           let flag = false;
           void 0 === state ? (flag = true, item.state.collapsed = !item.state.collapsed) : item.state.collapsed !== state && (flag = true, 
           item.state.collapsed = state), flag && (this._updateItemElement(item, FIELDS_COLLAPSE), 
-          scope.config.callback.collapse && "function" == typeof scope.config.callback.collapse && scope.config.callback.collapse.call(this, item));
+          !silent && scope.config.callback.collapse && "function" == typeof scope.config.callback.collapse && scope.config.callback.collapse.call(this, item));
         }
       },
       _selectItem: function(itemId, state) {
-        const scope = _private.get(this), item = this._getItem(itemId);
+        const scope = _private.get(this);
+        itemId = UTILS.normalizeId(itemId);
+        const item = this._getItem(itemId);
         if (item) {
           let flag = false;
           void 0 === state ? (flag = true, item.state.selected = !item.state.selected) : item.state.selected !== state && (flag = true, 
@@ -404,7 +422,9 @@
         }
       },
       _selectItemRange: function(startItemId, endItemId) {
-        const scope = _private.get(this), list = [];
+        const scope = _private.get(this);
+        startItemId = UTILS.normalizeId(startItemId), endItemId = UTILS.normalizeId(endItemId);
+        const list = [];
         if (startItemId && endItemId && startItemId !== endItemId) {
           !function selectRange(startItemId, endItemId, items, list) {
             if (items) for (let i = 0; i < items.length; i++) {
@@ -565,6 +585,22 @@
         scope.$container.off("mouseleave", ".mcmd-tree-item", scope._onItemMouseLeave), 
         $(window).off("mousemove", scope._onItemMouseMove), $(window).off("mouseup", scope._onItemMouseUp);
       },
+      _replaceItems: function(items) {
+        const scope = _private.get(this);
+        this._loading(true), scope.data = [], scope.select.list = [], scope.$container.removeClass("mcmd-tree-has-children").find(".mcmd-tree-nodes").remove(), 
+        Array.isArray(items) && items.length && this.addItems(items), this._loading(false);
+      },
+      _destroy: function() {
+        const scope = _private.get(this);
+        scope && (scope.$container.off("keydown", scope._onKeyDown), scope.$container.off("click", ".mcmd-tree-icon", scope._onToggleClick), 
+        scope.$container.off("click", ".mcmd-tree-item", scope._onItemClick), scope.$container.off("mousedown", ".mcmd-tree-item", scope._onItemMouseDown), 
+        scope.$container.off("mouseenter", ".mcmd-tree-item", scope._onItemMouseEnter), 
+        scope.$container.off("mouseleave", ".mcmd-tree-item", scope._onItemMouseLeave), 
+        $(window).off("mousemove", scope._onItemMouseMove), $(window).off("mouseup", scope._onItemMouseUp), 
+        scope.dragdrop.$ghost && scope.dragdrop.$ghost.remove(), scope.data = [], scope.select.list = [], 
+        scope.dragdrop.item = null, scope.dragdrop.$target = null, scope.ready = false, 
+        scope.$container.removeClass("mcmd-tree mcmd-tree-ready mcmd-tree-has-children mcmd-tree-dragging").removeAttr("tabindex").empty());
+      },
       getIcon: function() {
         const scope = _private.get(this);
         return scope.config ? scope.config.icon : null;
@@ -622,8 +658,11 @@
         }
         return registered;
       },
-      collapseItem: function(itemId, state) {
-        return this._collapseItem(itemId, state);
+      replaceItems: function(items) {
+        this._replaceItems(items);
+      },
+      collapseItem: function(itemId, state, silent = false) {
+        return this._collapseItem(itemId, state, silent);
       },
       removeItem: function(itemId) {
         this._removeItem(itemId);
@@ -645,6 +684,9 @@
         state ? (!scope.dragdrop.enabled && scope.$container.on("mousedown", ".mcmd-tree-item", scope._onItemMouseDown), 
         scope.dragdrop.enabled = true) : (scope.dragdrop.enabled && scope.$container.off("mousedown", ".mcmd-tree-item", scope._onItemMouseDown), 
         scope.dragdrop.enabled = false);
+      },
+      destroy: function() {
+        this._destroy();
       }
     }, Tree;
   }();

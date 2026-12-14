@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       MediaCommander - Media Library Folders & File Manager
  * Plugin URI:        https://yalogica.com/mediacommander/
- * Description:       Improve your WordPress media library with a more intuitive way. Simply drag & drop items into folders for effortless accessibility.
- * Version:           2.7.1
+ * Description:       Organize your WordPress media library, posts, and pages with intuitive folders. Simply drag & drop items for quick, effortless access.
+ * Version:           2.8.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Yalogica
@@ -27,7 +27,7 @@ if (class_exists('Yalogica\\MediaCommander\\Plugin')) {
 }
 
 define('MEDIACOMMANDER_PLUGIN_NAME', 'mediacommander');
-define('MEDIACOMMANDER_PLUGIN_VERSION', '2.7.1');
+define('MEDIACOMMANDER_PLUGIN_VERSION', '2.8.0');
 define('MEDIACOMMANDER_PLUGIN_DB_VERSION', '3.1');
 define('MEDIACOMMANDER_PLUGIN_DB_TABLE_PREFIX', 'mediacommander');
 define("MEDIACOMMANDER_PLUGIN_SHORTCODE_NAME", 'mediacommander');
@@ -63,6 +63,8 @@ if (function_exists(__NAMESPACE__ . '\\mediacommander_fs')) {
         'public_key'          => 'pk_80981d4f69df2825ab7a9651b6d77',
         'premium_suffix'      => 'Pro',
         'is_premium'          => false,
+        'enable_anonymous'    => true,
+        'anonymous_mode'      => true,
         'has_addons'          => false,
         'has_paid_plans'      => true,
         'is_org_compliant'    => true,

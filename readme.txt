@@ -2,13 +2,13 @@
 Contributors: yalogica, freemius
 Tags: media library folders, media folder, media library, file manager, media library categories
 Requires at least: 6.0
-Tested up to: 7.1
-Stable tag: 2.7.1
+Tested up to: 7.2
+Stable tag: 2.8.0
 Requires PHP: 7.4
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
-Drag & drop folders for the WordPress media library, posts and pages, plus links (shortcuts) that keep one item in multiple folders. No file URLs are ever changed.
+Organize media, posts, pages, and custom post types into folders. Use shortcuts to keep one item in multiple folders. No file URLs are ever changed.
 
 == DESCRIPTION ==
 
@@ -192,6 +192,20 @@ You're done. Enjoy.
 
 
 == Changelog ===
+
+= 2.8.0 =
+* Added: seamless optimistic folder moving with sequential background synchronization
+* Changed: verified compatibility with WordPress 7.2
+* Improved: folder tree state persistence and synchronization
+* Improved: rapid folder collapse and expand actions are now debounced and saved sequentially
+* Improved: folder metadata updates now send only changed fields and retry temporary network failures
+* Fixed: collapsed folder state could occasionally be lost
+* Fixed: duplicate global event handlers after reopening the WordPress media modal
+* Fixed: folder tree state could become outdated when closing and reopening the media modal during an active operation
+
+= 2.7.2 =
+* Changed: Removed the Freemius opt-in prompt during Free plugin activation
+* Changed: Freemius account connection is now required only when starting a trial, purchasing Pro, or activating a license
 
 = 2.7.1 =
 * Fixed: database schema updates now run automatically after plugin updates

@@ -149,11 +149,74 @@ class UserModel
     return isset($user_meta['types'][$type]) ? array_replace_recursive(self::META_DEFAULT, $user_meta['types'][$type]) : self::META_DEFAULT;
   }
 
+  private static function sanitizeMeta($meta)
+  {
+    $out = [];
+
+    if (!is_array($meta)) {
+      return $out;
+    }
+
+    if (array_key_exists('folder', $meta) && is_numeric($meta['folder'])) {
+      $folder = intval($meta['folder']);
+
+      if ($folder === -1 || $folder === -2 || $folder > 0) {
+        $out['folder'] = $folder;
+      }
+    }
+
+    if (array_key_exists('collapsed', $meta)) {
+      if ($meta['collapsed'] === null) {
+        $out['collapsed'] = null;
+      } elseif (is_array($meta['collapsed'])) {
+        $collapsed = array_map('intval', $meta['collapsed']);
+        $collapsed = array_filter($collapsed, function ($id) {
+          return $id > 0;
+        });
+
+        $out['collapsed'] = array_values(array_unique($collapsed));
+      }
+    }
+
+    if (
+      isset($meta['sort']) &&
+      is_array($meta['sort']) &&
+      array_key_exists('items', $meta['sort'])
+    ) {
+      $sort = $meta['sort']['items'];
+      $allowed = [
+        'name-asc',
+        'name-desc',
+        'date-asc',
+        'date-desc',
+        'mod-asc',
+        'mod-desc',
+        'author-asc',
+        'author-desc'
+      ];
+
+      if ($sort === null || in_array($sort, $allowed, true)) {
+        $out['sort'] = ['items' => $sort];
+      }
+    }
+
+    return $out;
+  }
+
   public static function updateMeta($type, $meta)
   {
     $user_id = get_current_user_id();
     $user_meta = (array) get_user_meta($user_id, 'mediacommander_config', true);
-    $user_meta['types'][$type] = $meta;
+
+    $current = isset($user_meta['types'][$type])
+      ? array_replace_recursive(self::META_DEFAULT, $user_meta['types'][$type])
+      : self::META_DEFAULT;
+
+    $changes = self::sanitizeMeta($meta);
+
+    // Replace changed top-level fields completely. In particular, collapsed is
+    // a complete list and must not be recursively merged by numeric indexes.
+    $user_meta['types'][$type] = array_replace($current, $changes);
 
     return update_user_meta($user_id, 'mediacommander_config', $user_meta);
   }

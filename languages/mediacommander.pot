@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: MediaCommander\n"
-"POT-Creation-Date: 2026-10-09 10:20+0300\n"
+"POT-Creation-Date: 2026-12-13 19:17+0300\n"
 "PO-Revision-Date: 2022-11-15 11:00+0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -87,41 +87,41 @@ msgstr ""
 msgid "Users"
 msgstr ""
 
-#: includes/Models/HelperModel.php:84 includes/System/Folders.php:302
+#: includes/Models/HelperModel.php:84 includes/System/Folders.php:306
 #: includes/Views/modal-folder-type.php:14
 #: includes/Views/modal-security-profile.php:14
 msgid "Title"
 msgstr ""
 
-#: includes/Models/HelperModel.php:85 includes/System/Folders.php:305
+#: includes/Models/HelperModel.php:85 includes/System/Folders.php:309
 msgid "Alternative text"
 msgstr ""
 
-#: includes/Models/HelperModel.php:86 includes/System/Folders.php:309
+#: includes/Models/HelperModel.php:86 includes/System/Folders.php:313
 msgid "File URL"
 msgstr ""
 
-#: includes/Models/HelperModel.php:87 includes/System/Folders.php:315
+#: includes/Models/HelperModel.php:87 includes/System/Folders.php:319
 msgid "Dimension"
 msgstr ""
 
-#: includes/Models/HelperModel.php:88 includes/System/Folders.php:320
+#: includes/Models/HelperModel.php:88 includes/System/Folders.php:324
 msgid "Size"
 msgstr ""
 
-#: includes/Models/HelperModel.php:89 includes/System/Folders.php:324
+#: includes/Models/HelperModel.php:89 includes/System/Folders.php:328
 msgid "Filename"
 msgstr ""
 
-#: includes/Models/HelperModel.php:90 includes/System/Folders.php:328
+#: includes/Models/HelperModel.php:90 includes/System/Folders.php:332
 msgid "Type"
 msgstr ""
 
-#: includes/Models/HelperModel.php:91 includes/System/Folders.php:332
+#: includes/Models/HelperModel.php:91 includes/System/Folders.php:336
 msgid "Date"
 msgstr ""
 
-#: includes/Models/HelperModel.php:92 includes/System/Folders.php:336
+#: includes/Models/HelperModel.php:92 includes/System/Folders.php:340
 msgid "Uploaded by"
 msgstr ""
 
@@ -199,6 +199,10 @@ msgstr ""
 msgid ""
 "Users can only create, view and edit their personal folders if they are "
 "granted such access."
+msgstr ""
+
+#: includes/Rest/Controllers/FoldersController.php:206
+msgid "Invalid folder metadata."
 msgstr ""
 
 #: includes/System/Notice.php:31
@@ -332,8 +336,8 @@ msgstr ""
 msgid "Edit Security Profile"
 msgstr ""
 
-#: includes/Views/modal-security-profile.php:16 includes/Views/settings.php:167
-#: includes/Views/settings.php:298
+#: includes/Views/modal-security-profile.php:16 includes/Views/settings.php:180
+#: includes/Views/settings.php:311
 msgid "Description"
 msgstr ""
 
@@ -357,8 +361,8 @@ msgstr ""
 msgid "Access Type"
 msgstr ""
 
-#: includes/Views/modal-security-profile.php:76 includes/Views/settings.php:248
-#: includes/Views/settings.php:311
+#: includes/Views/modal-security-profile.php:76 includes/Views/settings.php:261
+#: includes/Views/settings.php:324
 msgid "The table is empty"
 msgstr ""
 
@@ -416,7 +420,7 @@ msgid ""
 "workflow and take your productivity to the next level."
 msgstr ""
 
-#: includes/Views/proposal.php:7 includes/Views/settings.php:416
+#: includes/Views/proposal.php:7 includes/Views/settings.php:429
 msgid "Buy Now"
 msgstr ""
 
@@ -445,94 +449,105 @@ msgid "Set the default color for all folders that don't have their own colors."
 msgstr ""
 
 #: includes/Views/settings.php:82
-msgid "Disable folder counter"
+msgid "Links (shortcuts)"
 msgstr ""
 
 #: includes/Views/settings.php:83
-msgid "Disable the display of the number of items attached to each folder."
+msgid ""
+"Drag items with the Alt or Ctrl+Shift key held down to create links "
+"(shortcuts) instead of moving them, so a single item can be placed in "
+"multiple folders. Linked items are marked with a badge."
 msgstr ""
 
 #: includes/Views/settings.php:95
-msgid "Disable ajax refresh"
+msgid "Disable folder counter"
 msgstr ""
 
 #: includes/Views/settings.php:96
+msgid "Disable the display of the number of items attached to each folder."
+msgstr ""
+
+#: includes/Views/settings.php:108
+msgid "Disable ajax refresh"
+msgstr ""
+
+#: includes/Views/settings.php:109
 msgid ""
 "Disable ajax refresh in list view. Set when there are problems with using "
 "plugins along with MediaCommander that change the media library list view."
 msgstr ""
 
-#: includes/Views/settings.php:108
+#: includes/Views/settings.php:121
 msgid "Infinite scrolling"
 msgstr ""
 
-#: includes/Views/settings.php:109
+#: includes/Views/settings.php:122
 msgid ""
 "Enable infinite media library scrolling instead of the 'Load More' button."
 msgstr ""
 
-#: includes/Views/settings.php:121
+#: includes/Views/settings.php:134
 msgid "Show media details on hover"
 msgstr ""
 
-#: includes/Views/settings.php:122
+#: includes/Views/settings.php:135
 msgid ""
 "View essential metadata, including title, size, type, date, and dimensions, "
 "by simply hovering your cursor over an image."
 msgstr ""
 
-#: includes/Views/settings.php:137
+#: includes/Views/settings.php:150
 msgid "Disable search bar"
 msgstr ""
 
-#: includes/Views/settings.php:138
+#: includes/Views/settings.php:151
 msgid "Disable the display of the folder search bar."
 msgstr ""
 
-#: includes/Views/settings.php:150
+#: includes/Views/settings.php:163
 msgid "Replace media"
 msgstr ""
 
-#: includes/Views/settings.php:151
+#: includes/Views/settings.php:164
 msgid ""
 "Adds tools to the 'Attachment details' screen that can be used to select or "
 "upload an image to replace the current image while preserving its URL and "
 "properties."
 msgstr ""
 
-#: includes/Views/settings.php:156
+#: includes/Views/settings.php:169
 msgid ""
 "Note: Disable your browser cache and any WordPress caching plugins before "
 "use. Otherwise, you may find that this feature is not working properly."
 msgstr ""
 
-#: includes/Views/settings.php:163
+#: includes/Views/settings.php:176
 msgid "Save"
 msgstr ""
 
-#: includes/Views/settings.php:168
+#: includes/Views/settings.php:181
 msgid ""
 "Use this section to control who can view and edit folders. Simply create "
 "specific permissions for users and roles, then select a security profile for "
 "each folder type and apply it."
 msgstr ""
 
-#: includes/Views/settings.php:173
+#: includes/Views/settings.php:186
 msgid "Access roles"
 msgstr ""
 
-#: includes/Views/settings.php:174
+#: includes/Views/settings.php:187
 msgid ""
 "Only selected user roles have access to folders. These are general settings, "
 "use the permissions tab to grant users additional personal or general "
 "permissions."
 msgstr ""
 
-#: includes/Views/settings.php:188
+#: includes/Views/settings.php:201
 msgid "Folder Types"
 msgstr ""
 
-#: includes/Views/settings.php:189
+#: includes/Views/settings.php:202
 msgid ""
 "This table shows the types of folders (media, pages, posts, etc.) supported "
 "by the plugin. To allow a user to create and edit folders of a specific "
@@ -540,47 +555,47 @@ msgid ""
 "If you don't find the desired folder type, try adding it manually."
 msgstr ""
 
-#: includes/Views/settings.php:195
+#: includes/Views/settings.php:208
 msgid "Add new folder type"
 msgstr ""
 
-#: includes/Views/settings.php:198
+#: includes/Views/settings.php:211
 msgid "Edit folder type"
 msgstr ""
 
-#: includes/Views/settings.php:201
+#: includes/Views/settings.php:214
 msgid "Delete selected folder types"
 msgstr ""
 
-#: includes/Views/settings.php:212 includes/Views/settings.php:282
+#: includes/Views/settings.php:225 includes/Views/settings.php:295
 msgid "Refresh"
 msgstr ""
 
-#: includes/Views/settings.php:228
+#: includes/Views/settings.php:241
 msgid "Folder type"
 msgstr ""
 
-#: includes/Views/settings.php:229 includes/Views/settings.php:297
+#: includes/Views/settings.php:242 includes/Views/settings.php:310
 msgid "Security profile"
 msgstr ""
 
-#: includes/Views/settings.php:230
+#: includes/Views/settings.php:243
 msgid "Status"
 msgstr ""
 
-#: includes/Views/settings.php:241
+#: includes/Views/settings.php:254
 msgid "enabled"
 msgstr ""
 
-#: includes/Views/settings.php:241
+#: includes/Views/settings.php:254
 msgid "disabled"
 msgstr ""
 
-#: includes/Views/settings.php:258
+#: includes/Views/settings.php:271
 msgid "Security profiles"
 msgstr ""
 
-#: includes/Views/settings.php:259
+#: includes/Views/settings.php:272
 msgid ""
 "This table is used to create and manage security profiles that can be "
 "selected and linked in the table above. Custom security profiles allow you "
@@ -588,161 +603,161 @@ msgid ""
 "creating, viewing, editing, deleting, and attaching items to a folder."
 msgstr ""
 
-#: includes/Views/settings.php:265
+#: includes/Views/settings.php:278
 msgid "Add new security profile"
 msgstr ""
 
-#: includes/Views/settings.php:268
+#: includes/Views/settings.php:281
 msgid "Edit security profile"
 msgstr ""
 
-#: includes/Views/settings.php:271
+#: includes/Views/settings.php:284
 msgid "Delete selected security profiles"
 msgstr ""
 
-#: includes/Views/settings.php:325
+#: includes/Views/settings.php:338
 msgid "Import from other plugins"
 msgstr ""
 
-#: includes/Views/settings.php:326
+#: includes/Views/settings.php:339
 msgid ""
 "Import folders and attachments from third-party plugins for the media "
 "library."
 msgstr ""
 
-#: includes/Views/settings.php:335
+#: includes/Views/settings.php:348
 msgid "Import now"
 msgstr ""
 
-#: includes/Views/settings.php:343
+#: includes/Views/settings.php:356
 msgid "Export"
 msgstr ""
 
-#: includes/Views/settings.php:344
+#: includes/Views/settings.php:357
 msgid ""
 "The current folder structure with attachments will be exported to a CSV file."
 msgstr ""
 
-#: includes/Views/settings.php:347
+#: includes/Views/settings.php:360
 msgid "Export Now"
 msgstr ""
 
-#: includes/Views/settings.php:348
+#: includes/Views/settings.php:361
 msgid "Download file"
 msgstr ""
 
-#: includes/Views/settings.php:354
+#: includes/Views/settings.php:367
 msgid "Import"
 msgstr ""
 
-#: includes/Views/settings.php:355
+#: includes/Views/settings.php:368
 msgid "Select a CSV file with the folder structure and attachments to import."
 msgstr ""
 
-#: includes/Views/settings.php:361
+#: includes/Views/settings.php:374
 msgid "Clearing all existing folders before import"
 msgstr ""
 
-#: includes/Views/settings.php:362
+#: includes/Views/settings.php:375
 msgid "Import attachments"
 msgstr ""
 
-#: includes/Views/settings.php:364
+#: includes/Views/settings.php:377
 msgid "Import Now"
 msgstr ""
 
-#: includes/Views/settings.php:371
+#: includes/Views/settings.php:384
 msgid "Folder counters recalculation"
 msgstr ""
 
-#: includes/Views/settings.php:372
+#: includes/Views/settings.php:385
 msgid ""
 "This action will completely recalculate all item counters that are attached "
 "to folders."
 msgstr ""
 
-#: includes/Views/settings.php:375
+#: includes/Views/settings.php:388
 msgid "Recalculate"
 msgstr ""
 
-#: includes/Views/settings.php:381
+#: includes/Views/settings.php:394
 msgid "Clear data"
 msgstr ""
 
-#: includes/Views/settings.php:382
+#: includes/Views/settings.php:395
 msgid ""
 "This action will deactivate the plugin MediaCommander and delete all its "
 "data and settings and return you to the default WordPress state before "
 "installing the plugin."
 msgstr ""
 
-#: includes/Views/settings.php:385
+#: includes/Views/settings.php:398
 msgid "Clear now"
 msgstr ""
 
-#: includes/Views/settings.php:396
+#: includes/Views/settings.php:409
 msgid "Get MediaCommander Pro"
 msgstr ""
 
-#: includes/Views/settings.php:397
+#: includes/Views/settings.php:410
 msgid "Unlock all features and premium support"
 msgstr ""
 
-#: includes/Views/settings.php:400
+#: includes/Views/settings.php:413
 msgid "Sort Options"
 msgstr ""
 
-#: includes/Views/settings.php:403
+#: includes/Views/settings.php:416
 msgid "Advanced User Rights"
 msgstr ""
 
-#: includes/Views/settings.php:406
+#: includes/Views/settings.php:419
 msgid "Organize Pages, Posts and Custom Post Types"
 msgstr ""
 
-#: includes/Views/settings.php:409
+#: includes/Views/settings.php:422
 msgid "Page Builders: Elementor, Beaver, Divi, Brizy etc."
 msgstr ""
 
-#: includes/Views/settings.php:412
+#: includes/Views/settings.php:425
 msgid "VIP Support"
 msgstr ""
 
-#: includes/Views/settings.php:425
+#: includes/Views/settings.php:438
 msgid "Documentation"
 msgstr ""
 
-#: includes/Views/settings.php:426
+#: includes/Views/settings.php:439
 msgid ""
 "Check out our extensive knowledge base, allowing users to easily navigate "
 "and master the plugin's features."
 msgstr ""
 
-#: includes/Views/settings.php:433
+#: includes/Views/settings.php:446
 msgid "HappyVR"
 msgstr ""
 
-#: includes/Views/settings.php:434
+#: includes/Views/settings.php:447
 msgid ""
 "Creates immersive 360 virtual tours for WordPress for real estate, museums, "
 "hotels and etc."
 msgstr ""
 
-#: includes/Views/settings.php:440
+#: includes/Views/settings.php:453
 msgid "PicPoints"
 msgstr ""
 
-#: includes/Views/settings.php:441
+#: includes/Views/settings.php:454
 msgid ""
 "Generates interactive maps and multi-level floor plans for real estate, "
 "malls, resorts and etc."
 msgstr ""
 
-#: includes/Views/settings.php:447
+#: includes/Views/settings.php:460
 msgid "NinjaDraw"
 msgstr ""
 
-#: includes/Views/settings.php:448
+#: includes/Views/settings.php:461
 msgid ""
 "Turn ideas into visuals fast - diagrams, flows, mindmaps. Ready? Click the "
 "link!"
@@ -835,7 +850,7 @@ msgid "display"
 msgstr ""
 
 #. Plugin Name of the plugin/theme
-msgid "MediaCommander - Bring Folders to Media, Posts, and Pages"
+msgid "MediaCommander - Media Library Folders & File Manager"
 msgstr ""
 
 #. Plugin URI of the plugin/theme
@@ -844,8 +859,8 @@ msgstr ""
 
 #. Description of the plugin/theme
 msgid ""
-"Improve your WordPress media library with a more intuitive way. Simply drag "
-"& drop items into folders for effortless accessibility."
+"Improve the WordPress media library with a more intuitive way. Simply drag & "
+"drop items into folders for effortless accessibility."
 msgstr ""
 
 #. Author of the plugin/theme

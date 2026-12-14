@@ -200,8 +200,18 @@ class FoldersController
     $type = sanitize_key($request->get_param('type'));
     $meta  = $request->get_param('meta');
 
+    if (!$type || !is_array($meta)) {
+      return new \WP_Error(
+        'mediacommander_invalid_meta',
+        esc_html__('Invalid folder metadata.', 'mediacommander'),
+        ['status' => 400]
+      );
+    }
+
     $data = UserModel::updateMeta($type, $meta);
-    $response = isset($data) ? ['success' => true] : ['success' => false];
+    $response = isset($data)
+      ? ['success' => true]
+      : ['success' => false];
 
     return new \WP_REST_Response($response);
   }
